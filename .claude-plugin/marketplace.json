@@ -8,7 +8,7 @@
       "name": "suixinji",
       "source": "./plugin",
       "description": "边看 AI 对话边勾选、批注，整理成稿或存进笔记",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "productivity"
     }
   ],

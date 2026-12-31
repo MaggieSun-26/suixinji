@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "suixinji",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "边看 AI 对话边勾选、批注，整理成稿或存进笔记",
   "license": "MIT",
   "keywords": [

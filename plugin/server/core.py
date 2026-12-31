@@ -17,7 +17,7 @@ ROOT = os.environ.get('BKBJ_HOME') or os.path.join(HOME, 'Library/Application Su
 CODEX_HOME = os.environ.get('BKBJ_CODEX') or os.path.join(HOME, '.codex')
 CLAUDE_HOME = os.environ.get('BKBJ_CLAUDE') or os.path.join(HOME, '.claude')
 WB_HOMES = [p for p in (os.environ.get('BKBJ_WORKBUDDY') or os.pathsep.join([os.path.join(HOME, '.workbuddy'), os.path.join(HOME, '.codebuddy')])).split(os.pathsep) if p]
-VERSION = '2.0.0'
+VERSION = '2.0.1'
 APP_NAMES = {'chatgpt': 'ChatGPT', 'claude': 'Claude', 'codex': 'Codex', 'claude-code': 'Claude Code', 'workbuddy': 'WorkBuddy'}
 
 
@@ -174,7 +174,7 @@ def clean_text(t, role):
         return ''
     t = re.sub(r'【[^】]{0,80}†[^】]{0,80}】', '', t)
     if role == 'user':
-        t = re.sub(r'<system-reminder>.*?</system-reminder>', '', t, flags=re.S)
+        t = re.sub(r'<system-reminder(\s[^>]*)?>.*?</system-reminder>', '', t, flags=re.S)
         t = re.sub(r'</?pasted_content[^>]*>', '', t)
         t = re.sub(r'<(external_codex_apps_\w+)>.*?</\1>', '', t, flags=re.S)
         s = t.lstrip()
@@ -201,6 +201,21 @@ def clean_text(t, role):
 
 
 # ───────────────────────── 读本机的 Codex / Claude Code 对话 ─────────────────────────
+
+def said(parts):
+    """WorkBuddy 会在你说的话外面套上时间、项目说明这些内部内容，只有 <user_query> 里面的才是你说的。"""
+    if parts and re.match(r'\s*<(cb_summary|conversation_history_summary|teammate-message)[\s>]', parts[0]):       # 它自己写的前情提要、几个助手之间互发的消息
+        return []
+    out = []
+    for t in parts:
+        t = re.sub(r'<system-reminder(\s[^>]*)?>.*?</system-reminder>', '', t, flags=re.S)
+        t = re.sub(r'<image_local_path>.*?</image_local_path>', '', t, flags=re.S)
+        m = re.match(r'\s*<user_query>(.*)</user_query>\s*$', t, flags=re.S)
+        t = re.sub(r'<query_source>.*?</query_source>', '', m.group(1) if m else t, flags=re.S)
+        t = re.sub(r'</?(message_quote|original_text|selection_quote|long_text_quote|wechat_chat_history)(\s[^>]*)?>|<!\[CDATA\[|\]\]>', '\n', t)      # 你引用的话留着，只去掉标记
+        out.append(t)
+    return out
+
 
 class LocalConv:
     """边读边长：只读文件新增的部分，几十兆的对话也不会卡。"""
@@ -275,10 +290,11 @@ class LocalConv:
         d = json.loads(raw)
         if d.get('type') != 'message' or d.get('role') not in ('user', 'assistant') or d.get('isSidechain') or d.get('isMeta') or d.get('isCompactSummary'):
             return
-        parts = [b.get('text') or '' for b in d.get('content') or [] if b.get('type') in ('input_text', 'output_text', 'text')]
+        ct = d.get('content')
+        parts = [ct] if isinstance(ct, str) else [b.get('text') or '' for b in ct or [] if isinstance(b, dict) and b.get('type') in ('input_text', 'output_text', 'text')]
         role = 'user' if d['role'] == 'user' else 'ai'
         if role == 'user':
-            parts = [x for x in (clean_text(q, 'user') for q in parts) if x]
+            parts = [x for x in (clean_text(q, 'user') for q in said(parts)) if x]
         ts = d.get('timestamp')
         self._push(d.get('id'), role, '\n\n'.join(parts), ts / 1000 if isinstance(ts, (int, float)) and ts > 1e11 else ts, False)
 
@@ -410,7 +426,7 @@ def buddy_sessions(c, q='', limit=60):
 
 
 def buddy_title(c, path, st):
-    stamp = '%d-%d' % (st.st_mtime, st.st_size)
+    stamp = '%d-%d-2' % (st.st_mtime, st.st_size)       # 末尾的数字：取标题的办法改了就加一，旧的作废
     r = c.execute('select stamp,title from titles where path=?', (path,)).fetchone()
     if r and r['stamp'] == stamp:
         return r['title']
