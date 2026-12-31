@@ -1,0 +1,18 @@
+{
+  "name": "suixinji",
+  "owner": {
+    "name": "随心记"
+  },
+  "plugins": [
+    {
+      "name": "suixinji",
+      "source": "./plugin",
+      "description": "边看 AI 对话边勾选、批注，整理成稿或存进笔记",
+      "version": "2.0.0",
+      "category": "productivity"
+    }
+  ],
+  "metadata": {
+    "description": "边看 AI 对话边勾选、批注，整理成稿或存进笔记"
+  }
+}

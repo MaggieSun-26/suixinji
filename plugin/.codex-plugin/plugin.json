@@ -1,0 +1,28 @@
+{
+  "name": "suixinji",
+  "version": "2.0.0",
+  "description": "边看 AI 对话边勾选、批注，整理成稿或存进笔记",
+  "license": "MIT",
+  "mcpServers": "./.codex-plugin/mcp.json",
+  "interface": {
+    "displayName": "随心记",
+    "shortDescription": "边看 AI 对话边勾选、批注，整理成稿或存进笔记",
+    "longDescription": "在对话旁边打开面板，把 AI 的回复拆成一段一段。想留的勾一下，写上自己的想法，几个对话的摘录可以连成一篇稿子，也可以存成 Markdown 或存进 Obsidian。所有内容只存在你自己的电脑上。",
+    "developerName": "随心记",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "打开随心记"
+    ],
+    "brandColor": "#FFE37A",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
+  },
+  "author": {
+    "name": "随心记"
+  }
+}

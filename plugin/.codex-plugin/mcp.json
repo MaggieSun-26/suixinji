@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "suixinji": {
+      "command": "sh",
+      "args": [
+        "./server/start.sh"
+      ],
+      "cwd": "."
+    }
+  }
+}

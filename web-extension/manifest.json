@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "随心记",
+  "version": "1.1.0",
+  "description": "在 ChatGPT 和 Claude 网页里边看边勾，摘录存在自己电脑上。",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA39Apd4uDmlAA2qh98i7+AlJwSmKVNWzl5KGe22lRp3MpLtHmnGxBSpPMDCqOv/zy8CVQyVcaUIc+Wwmuoc08CK740aH/gN5Ga97/wHKiSZkZl52zaEgXFneRS+UwMGD6lTwArfMwIls8B9mQu9U5Cs573lB4gq483VbOJN13IPQEPDZ0BFSgMsfssm4hb7JtkQ55WhsMQNItgcpg80UAUGrIRBUBeUZt6BI02fQIPc2rFZPMaQw+y45Jv1DbYqFz6IRs8ZKuFmsw9qX0PJSCnd+3Mlj6a5y4yAvrPYm9aYzLxqlYxXBjDZ4wi1PBUCyz4oWTzg3NqKjB+mkjl1iinQIDAQAB",
+  "minimum_chrome_version": "116",
+  "permissions": ["sidePanel", "nativeMessaging", "clipboardWrite", "scripting"],
+  "host_permissions": ["https://chatgpt.com/*", "https://claude.ai/*"],
+  "background": { "service_worker": "bg.js" },
+  "action": { "default_title": "打开随心记", "default_icon": { "32": "icon-32.png", "128": "icon-128.png" } },
+  "icons": { "32": "icon-32.png", "128": "icon-128.png" },
+  "side_panel": { "default_path": "panel/index.html" },
+  "content_scripts": [{ "matches": ["https://chatgpt.com/*", "https://claude.ai/*"], "js": ["panel/dom2md.js", "content.js"], "run_at": "document_idle" }]
+}

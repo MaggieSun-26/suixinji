@@ -1,0 +1,20 @@
+{
+  "name": "suixinji",
+  "interface": {
+    "displayName": "随心记"
+  },
+  "plugins": [
+    {
+      "name": "suixinji",
+      "source": {
+        "source": "local",
+        "path": "./plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
